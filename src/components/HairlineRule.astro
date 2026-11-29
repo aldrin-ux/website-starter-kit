@@ -1,0 +1,6 @@
+---
+interface Props { tone?: 'dark' | 'light' | 'strong'; delay?: number; class?: string }
+const { tone = 'dark', delay, class: className } = Astro.props;
+const color = { dark: 'bg-white/[0.14]', light: 'bg-line-light', strong: 'bg-ground' }[tone];
+---
+<div class:list={['h-px', color, className]} data-reveal="rule" data-delay={delay} aria-hidden="true"></div>

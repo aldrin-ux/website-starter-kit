@@ -1,0 +1,81 @@
+---
+import Button from './Button.astro';
+import { getServices, getSite } from '../lib/content';
+
+/**
+ * Contact form, handled by Netlify Forms.
+ * - Netlify detects it at deploy time from the static HTML (data-netlify).
+ * - Spam: honeypot field + Netlify's built-in filtering.
+ * - The success message appears only after Netlify accepts the submission.
+ * Set the notification email in Netlify: Site configuration → Forms → Form notifications.
+ */
+const site = await getSite();
+const { serviceOptions } = await getServices();
+const budgetOptions = [...site.budgetRanges, 'To be discussed'];
+const fieldLabel = 'label text-ink-muted';
+---
+<form
+  name="contact"
+  method="POST"
+  action="/contact/"
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  novalidate
+  class="grid min-w-0 flex-[3_1_560px] grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-6 gap-y-4"
+  data-contact-form
+  data-stagger="60"
+>
+  <input type="hidden" name="form-name" value="contact" />
+  <p class="sr-only" aria-hidden="true">
+    <label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+
+  <div class="field" data-reveal="up">
+    <label class={fieldLabel} for="cf-name">Name</label>
+    <input class="field-input" id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-error" />
+    <p class="field-error m-0" id="cf-name-error" data-error-for="name" aria-live="polite"></p>
+  </div>
+
+  <div class="field" data-reveal="up">
+    <label class={fieldLabel} for="cf-email">Email</label>
+    <input class="field-input" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="cf-email-error" />
+    <p class="field-error m-0" id="cf-email-error" data-error-for="email" aria-live="polite"></p>
+  </div>
+
+  <div class="field" data-reveal="up">
+    <label class={fieldLabel} for="cf-company">Company <span class="normal-case tracking-normal">(optional)</span></label>
+    <input class="field-input" id="cf-company" name="company" type="text" autocomplete="organization" />
+    <p class="field-error m-0" aria-hidden="true"></p>
+  </div>
+
+  <div class="field" data-reveal="up">
+    <label class={fieldLabel} for="cf-service">Service required</label>
+    <select class="field-input" id="cf-service" name="service" required aria-describedby="cf-service-error">
+      <option value="" disabled selected>Select a service</option>
+      {serviceOptions.map((s) => <option value={s}>{s}</option>)}
+    </select>
+    <p class="field-error m-0" id="cf-service-error" data-error-for="service" aria-live="polite"></p>
+  </div>
+
+  {site.budgetRanges.length > 0 && (
+  <div class="field col-span-full" data-reveal="up">
+    <label class={fieldLabel} for="cf-budget">Estimated budget <span class="normal-case tracking-normal">(optional)</span></label>
+    <select class="field-input" id="cf-budget" name="budget">
+      <option value="" selected>Select a range</option>
+      {budgetOptions.map((b) => <option value={b}>{b}</option>)}
+    </select>
+    <p class="field-error m-0" aria-hidden="true"></p>
+  </div>
+  )}
+
+  <div class="field col-span-full" data-reveal="up">
+    <label class={fieldLabel} for="cf-details">Project details</label>
+    <textarea class="field-input resize-y" id="cf-details" name="details" rows="4" required aria-describedby="cf-details-error"></textarea>
+    <p class="field-error m-0" id="cf-details-error" data-error-for="details" aria-live="polite"></p>
+  </div>
+
+  <div class="col-span-full flex flex-wrap items-center gap-x-6 gap-y-4 pt-2" data-reveal="up">
+    <Button type="submit" variant="dark" arrow data-submit>Send message</Button>
+    <p class="m-0 min-w-0 flex-[1_1_260px] text-sm leading-normal" role="status" aria-live="polite" data-form-status></p>
+  </div>
+</form>

@@ -1,0 +1,26 @@
+---
+/** Team members. Renders nothing when the team list is empty. */
+import SectionHeading from '../SectionHeading.astro';
+import ImageFrame from '../ImageFrame.astro';
+import { getContent } from '../../lib/content';
+interface Props { label?: string; heading?: string }
+const { label = 'Team', heading = 'The people behind the work.' } = Astro.props;
+const { team } = await getContent();
+---
+{team.length > 0 && (
+  <section class="container-page section-y">
+    <SectionHeading label={label} heading={heading} class="mb-16" />
+    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-8 gap-y-14 p-0" data-stagger="80">
+      {team.map((m) => (
+        <li class="flex flex-col gap-4" data-reveal="up">
+          <ImageFrame image={m.photo} alt={m.photoAlt} ratio="4/5" sizes="(min-width: 1024px) 25vw, 100vw" />
+          <div>
+            <h3 class="m-0 text-xl font-medium tracking-[-0.01em]">{m.name}</h3>
+            {m.role && <p class="m-0 mt-1 text-sm text-white/60">{m.role}</p>}
+          </div>
+          {m.bio && <p class="m-0 text-base leading-relaxed text-white/70">{m.bio}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

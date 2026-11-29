@@ -1,0 +1,14 @@
+---
+/** Headings + paragraphs, used by generic pages and blog posts. */
+import type { Section } from '../../lib/content';
+interface Props { sections: Section[]; tone?: 'dark' | 'light' }
+const { sections, tone = 'light' } = Astro.props;
+---
+<div class:list={['prose-body max-w-[720px] text-[17px] leading-[1.7]', tone === 'light' ? 'text-ink' : 'text-white/80']}>
+  {sections.map((s) => (
+    <>
+      {s.heading && <h2>{s.heading}</h2>}
+      {s.body.map((p) => <p>{p}</p>)}
+    </>
+  ))}
+</div>

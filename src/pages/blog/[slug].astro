@@ -1,0 +1,39 @@
+---
+/** Blog post at /blog/<slug>/. Optional module (brand.config features.blog). */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ImageFrame from '../../components/ImageFrame.astro';
+import RichText from '../../components/blocks/RichText.astro';
+import { brand } from '../../../brand.config';
+import { getPosts, type Post } from '../../lib/content';
+import { shareImage } from '../../lib/images';
+
+export const getStaticPaths = (async () => {
+  if (!brand.features.blog) return [];
+  return (await getPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+interface Props { post: Post }
+const { post } = Astro.props;
+const date = new Date(post.date).toLocaleDateString(brand.lang, { year: 'numeric', month: 'long', day: 'numeric' });
+const share = shareImage(post.cover);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  datePublished: post.date,
+  description: post.excerpt,
+  publisher: { '@type': 'Organization', name: brand.name },
+};
+---
+<BaseLayout title={`${post.title} — ${brand.name}`} description={post.excerpt} image={share?.src} imageWidth={share?.width} imageHeight={share?.height} imageAlt={post.coverAlt} jsonLd={[schema]}>
+  <PageHero label="Blog" meta={date} lines={[post.title]} intro={post.excerpt} />
+  {(post.cover || import.meta.env.DEV) && (
+    <div class="container-page"><ImageFrame image={post.cover} alt={post.coverAlt} ratio="16/9" sizes="100vw" eager /></div>
+  )}
+  <section class="surface-light mt-[var(--section-y)]">
+    <div class="container-page section-y"><RichText sections={post.sections} /></div>
+  </section>
+  <div class="container-page py-16"><a class="link-underline text-sm" href="/blog/"><span aria-hidden="true">←</span> All articles</a></div>
+</BaseLayout>

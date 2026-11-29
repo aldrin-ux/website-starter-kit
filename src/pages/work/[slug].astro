@@ -1,0 +1,180 @@
+---
+/**
+ * Case study template: one page per client project at /work/<slug>/.
+ * Content comes from lib/content.ts (local data files or Sanity).
+ * Pages stay noindex (and out of the sitemap) until brief + approach exist.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HairlineRule from '../../components/HairlineRule.astro';
+import ImageFrame from '../../components/ImageFrame.astro';
+import ContentPlaceholder from '../../components/ContentPlaceholder.astro';
+import CtaStrip from '../../components/CtaStrip.astro';
+import { getProjects, isCaseStudyReady, type Project } from '../../lib/content';
+import { shareImage } from '../../lib/images';
+import { brand } from '../../../brand.config';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, index: i, next: projects[(i + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props { project: Project; index: number; next: Project }
+const { project, index, next } = Astro.props;
+const cs = project.caseStudy ?? {};
+const ready = isCaseStudyReady(project);
+const number = String(index + 1).padStart(2, '0');
+const domain = project.url ? new URL(project.url).hostname.replace(/^www\./, '') : null;
+// Placeholders for unwritten content are a local-editing aid only: in
+// production builds, empty sections and image-less gallery items are hidden.
+const showDrafts = import.meta.env.DEV;
+const filtered = (cs.gallery ?? []).filter((g) => showDrafts || g.image);
+// Keep the two-column grid even: if hiding items leaves an odd number of
+// half-width images, the last one spans the full row.
+const halves = filtered.filter((g) => !g.wide);
+const lastHalf = halves.length % 2 === 1 ? halves[halves.length - 1] : null;
+const gallery = filtered.map((g) => (g === lastHalf ? { ...g, wide: true } : g));
+const showBrief = Boolean(cs.brief) || showDrafts;
+const showApproach = Boolean(cs.approach?.length) || showDrafts;
+const showOutcome = Boolean(cs.outcome) || showDrafts;
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
+const briefNo = showBrief ? num() : '';
+const didNo = num();
+const outcomeNo = showOutcome ? num() : '';
+const share = shareImage(project.image);
+
+const facts = [
+  { label: 'Client', value: project.name },
+  { label: 'Category', value: project.category },
+  ...(project.status ? [{ label: 'Status', value: project.status }] : []),
+];
+---
+<BaseLayout
+  title={`${project.name} — Work — ${brand.name}`}
+  description={`${project.name}: ${project.summary} ${project.scope.slice(0, 3).join(', ')}.`}
+  image={share?.src}
+  imageWidth={share?.width}
+  imageHeight={share?.height}
+  imageAlt={project.imageAlt}
+  noindex={!ready}
+>
+  <!-- Header -->
+  <section class="container-page pt-[clamp(48px,8vw,112px)] pb-[clamp(48px,6vw,80px)]">
+    <nav aria-label="Breadcrumb" class="label flex flex-wrap items-center justify-between gap-4 pb-5 text-white/55" data-reveal="up">
+      <ol class="m-0 flex list-none gap-3 p-0">
+        <li><a class="link-underline hover:text-white" href="/work/">Work</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-white">{project.name}</li>
+      </ol>
+      <span><span class="text-accent-soft">{number}</span> · Case study</span>
+    </nav>
+    <HairlineRule delay={100} />
+    <h1 class="m-0 mt-[clamp(40px,5vw,72px)] text-[clamp(44px,8vw,120px)] font-semibold leading-[0.98] tracking-[-0.04em]">
+      <span data-reveal="rise"><span>{project.name}<span class="text-accent">.</span></span></span>
+    </h1>
+    <p class="m-0 mt-8 max-w-[640px] text-[clamp(20px,2vw,26px)] leading-snug text-white/72" data-reveal="up" data-delay="160">{project.summary}</p>
+
+    <dl class="m-0 mt-[clamp(40px,5vw,64px)] grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-6 border-t border-white/[0.14] pt-6" data-stagger="70">
+      {facts.map((f) => (
+        <div data-reveal="up">
+          <dt class="label text-white/55">{f.label}</dt>
+          <dd class="m-0 mt-2 text-base">{f.value}</dd>
+        </div>
+      ))}
+      {domain && (
+        <div data-reveal="up">
+          <dt class="label text-white/55">Live site</dt>
+          <dd class="m-0 mt-2 text-base">
+            <a class="link-underline" href={project.url} target="_blank" rel="noopener noreferrer">{domain} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+          </dd>
+        </div>
+      )}
+    </dl>
+  </section>
+
+  <!-- Lead image -->
+  <div class="container-page">
+    <ImageFrame image={project.image} alt={project.imageAlt} placeholderLabel={project.placeholderLabel} ratio="16/9" sizes="(min-width: 1440px) 1344px, 100vw" eager />
+  </div>
+
+  <!-- Brief -->
+  {showBrief && (
+  <section class="container-page section-y flex flex-wrap gap-10">
+    <p class="label m-0 flex-[1_1_260px] text-accent-soft" data-reveal="up">{briefNo} — The brief</p>
+    <div class="min-w-0 flex-[3_1_620px]">
+      {cs.brief
+        ? <p class="headline m-0" data-reveal="up">{cs.brief}</p>
+        : <ContentPlaceholder label="The brief" hint={`What ${project.name} needed: the business, the problem or opportunity, and what a good result looked like. Two to four sentences.`} lines={4} />}
+    </div>
+  </section>
+  )}
+
+  <!-- 02 What we did -->
+  <section class:list={['surface-deep', !showBrief && 'mt-[var(--section-y)]']}>
+    <div class="container-page section-y flex flex-wrap gap-10">
+      <p class="label m-0 flex-[1_1_260px] text-accent-soft" data-reveal="up">{didNo} — What we did</p>
+      <div class="min-w-0 flex-[3_1_620px]">
+        <ol class="m-0 list-none border-t border-white/[0.14] p-0" data-stagger="70">
+          {project.scope.map((item, i) => (
+            <li class="flex items-baseline gap-6 border-b border-white/[0.14] py-5" data-reveal="up">
+              <span class="w-8 shrink-0 font-mono text-xs text-accent-soft" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="text-[clamp(20px,2.2vw,28px)] font-medium tracking-[-0.015em]">{item}</span>
+            </li>
+          ))}
+        </ol>
+        {showApproach && (
+        <div class="mt-12 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-8">
+          {cs.approach?.length
+            ? cs.approach.map((para) => <p class="m-0 text-base leading-relaxed text-white/72" data-reveal="up">{para}</p>)
+            : <ContentPlaceholder label="Approach" hint="How the work was done: key decisions, how the design and build fit the client’s business, what made it work. Two or three short paragraphs." lines={5} />}
+        </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  {gallery.length > 0 && (
+    <section class="container-page section-y" aria-label={`${project.name} screens`}>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {gallery.map((g) => (
+          <figure class:list={['m-0', g.wide && 'md:col-span-2']}>
+            <ImageFrame image={g.image} alt={g.alt} placeholderLabel={g.label} ratio={g.wide ? '16/9' : '16/10'} sizes={g.wide ? '100vw' : '(min-width: 768px) 50vw, 100vw'} />
+            <figcaption class="label mt-3 text-white/55">{g.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Outcome (optional, real information only) -->
+  {showOutcome && (
+  <section class="container-page pb-[var(--section-y)] flex flex-wrap gap-10">
+    <p class="label m-0 flex-[1_1_260px] text-accent-soft" data-reveal="up">{outcomeNo} — Outcome</p>
+    <div class="min-w-0 flex-[3_1_620px]">
+      {cs.outcome
+        ? <p class="headline m-0" data-reveal="up">{cs.outcome}</p>
+        : <ContentPlaceholder label="Outcome (optional)" hint="Only real, client-approved information: launch, what changed for the business, or the client’s own words. Leave this out entirely if there’s nothing verified yet." lines={2} />}
+    </div>
+  </section>
+  )}
+
+  <!-- Next project -->
+  {next.slug !== project.slug && (
+  <a href={`/work/${next.slug}/`} class="group block border-t border-white/[0.14]">
+    <div class="container-page flex flex-wrap items-end justify-between gap-6 py-[clamp(56px,7vw,96px)]">
+      <div>
+        <p class="label m-0 text-white/55">Next project</p>
+        <p class="m-0 mt-4 text-[clamp(36px,6vw,88px)] font-semibold leading-none tracking-[-0.035em] transition-colors duration-500 group-hover:text-accent-soft">{next.name}</p>
+      </div>
+      <svg class="mb-2 transition-transform duration-500 group-hover:translate-x-2" aria-hidden="true" width="40" height="40" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+    </div>
+  </a>
+  )}
+
+  <CtaStrip />
+</BaseLayout>

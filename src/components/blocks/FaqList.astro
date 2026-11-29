@@ -1,0 +1,40 @@
+---
+/**
+ * FAQ accordion on native <details>: keyboard and screen-reader friendly,
+ * no JavaScript. Also publishes FAQPage structured data. Renders nothing
+ * when there are no FAQs. `limit` shows the first N (e.g. on the homepage).
+ */
+import SectionHeading from '../SectionHeading.astro';
+import { getContent } from '../../lib/content';
+interface Props { label?: string; heading?: string; limit?: number; tone?: 'dark' | 'light' }
+const { label = 'FAQ', heading = 'Common questions.', limit, tone = 'dark' } = Astro.props;
+const all = (await getContent()).faqs;
+const faqs = limit ? all.slice(0, limit) : all;
+const light = tone === 'light';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+};
+---
+{faqs.length > 0 && (
+  <section class={light ? 'surface-light' : ''}>
+    <div class="container-page section-y flex flex-wrap gap-10">
+      <div class="min-w-0 flex-[1_1_260px]">
+        <SectionHeading label={label} heading={heading} tone={tone} size="headline" />
+      </div>
+      <div class:list={['min-w-0 flex-[3_1_620px] border-t', light ? 'border-ink' : 'border-white']} data-stagger="60">
+        {faqs.map((f) => (
+          <details class:list={['faq border-b', light ? 'border-line-light' : 'border-white/[0.14]']} data-reveal="up">
+            <summary class="flex min-h-11 items-center justify-between gap-6 py-6 text-[clamp(18px,1.6vw,22px)] font-medium">
+              <span>{f.question}</span>
+              <svg class="faq-icon shrink-0" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v12M2 8h12" /></svg>
+            </summary>
+            <p class:list={['m-0 max-w-[720px] pb-6 text-base leading-relaxed', light ? 'text-ink-muted' : 'text-white/70']}>{f.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </section>
+)}

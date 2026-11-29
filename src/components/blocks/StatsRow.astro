@@ -1,0 +1,24 @@
+---
+/**
+ * Key numbers. Only stats marked `verified: true` render, and each keeps its
+ * source in the page (as a title tooltip and for screen readers). Never
+ * invent or round up numbers.
+ */
+import { getContent } from '../../lib/content';
+interface Props { tone?: 'dark' | 'light' }
+const { tone = 'dark' } = Astro.props;
+const { stats } = await getContent();
+const light = tone === 'light';
+---
+{stats.length > 0 && (
+  <section class={light ? 'surface-light' : ''}>
+    <dl class="container-page m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-x-10 gap-y-10 py-[clamp(56px,7vw,96px)]" data-stagger="80">
+      {stats.map((s) => (
+        <div class:list={['flex flex-col-reverse gap-2 border-t pt-6', light ? 'border-line-light' : 'border-white/[0.14]']} data-reveal="up" title={s.source ? `Source: ${s.source}` : undefined}>
+          <dt class:list={['text-sm', light ? 'text-ink-muted' : 'text-white/70']}>{s.label}{s.source && <span class="sr-only"> (source: {s.source})</span>}</dt>
+          <dd class="m-0 text-[clamp(40px,5vw,72px)] font-semibold leading-none tracking-[-0.035em]">{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+)}

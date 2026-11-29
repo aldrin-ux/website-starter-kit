@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import Button from './Button.astro';
+import { brand } from '../../brand.config';
+const nav = brand.nav;
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+<header class="site-header sticky top-0 z-[35] border-b border-white/10 bg-ground/95" data-site-header>
+  <div class="container-page flex h-[var(--header-h)] items-center justify-between gap-6">
+    <a href="/" class="flex items-center py-[11px] text-white" aria-label={`${brand.name}: home`}>
+      <Logo decorative />
+    </a>
+
+    <nav class="hidden items-center gap-8 text-sm font-medium md:flex" aria-label="Primary">
+      {nav.map((item) => (
+        <a
+          class="link-underline text-white/70 transition-colors hover:text-white aria-[current=page]:text-white"
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >{item.label}</a>
+      ))}
+      <Button href={brand.cta.href} size="sm" class="py-[11px]">{brand.cta.label}</Button>
+    </nav>
+
+    <button
+      type="button"
+      class="inline-flex min-h-11 items-center gap-2.5 px-1 text-sm font-medium text-white md:hidden"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      data-menu-toggle
+    >
+      <span data-menu-label>Menu</span>
+      <svg aria-hidden="true" width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 2h20M0 10h20" /></svg>
+    </button>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu md:hidden" data-mobile-menu>
+  <nav class="container-page flex flex-col gap-2 border-t border-white/10 py-10" aria-label="Mobile">
+    {nav.map((item, i) => (
+      <a
+        href={item.href}
+        class="border-b border-white/10 py-2 text-[40px] font-medium tracking-[-0.02em]"
+        style={`transition-delay: ${0.12 + i * 0.07}s`}
+        aria-current={isActive(item.href) ? 'page' : undefined}
+      >{item.label}</a>
+    ))}
+    <a href={brand.cta.href} class="py-2 text-[40px] font-medium tracking-[-0.02em] text-accent-soft" style={`transition-delay: ${0.12 + nav.length * 0.07}s`}>{brand.cta.label}</a>
+  </nav>
+</div>

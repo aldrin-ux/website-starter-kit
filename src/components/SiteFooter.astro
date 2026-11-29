@@ -1,0 +1,32 @@
+---
+import Logo from './Logo.astro';
+import { brand } from '../../brand.config';
+import { getSite } from '../lib/content';
+const site = await getSite();
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-white/[0.08]">
+  <div class="container-page pt-16 pb-10">
+    <div class="flex flex-wrap justify-between gap-10 pb-12">
+      <a href="/" aria-label={`${brand.name}: home`} class="py-1 text-white">
+        <Logo decorative height={28} />
+      </a>
+      <div class="flex flex-wrap gap-x-8 gap-y-4 text-sm text-white/70">
+        {brand.nav.map((item) => <a class="link-underline hover:text-white" href={item.href}>{item.label}</a>)}
+        <a class="link-underline hover:text-white" href={brand.cta.href}>Contact</a>
+        {site.email && <a class="link-underline hover:text-white" href={`mailto:${site.email}`}>{site.email}</a>}
+        {site.phone && <a class="link-underline hover:text-white" href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a>}
+        {site.social.map((s) => (
+          <a class="link-underline hover:text-white" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}<span class="sr-only"> (opens in a new tab)</span></a>
+        ))}
+      </div>
+    </div>
+    <div class="label flex flex-wrap justify-between gap-4 border-t border-white/10 pt-6 text-white/55">
+      <span>© {year} {brand.name}</span>
+      <span class="flex flex-wrap gap-6">
+        {brand.footerLinks.map((l) => <a class="link-underline hover:text-white" href={l.href}>{l.label}</a>)}
+        {site.location && <span>{site.location}</span>}
+      </span>
+    </div>
+  </div>
+</footer>

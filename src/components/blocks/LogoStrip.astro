@@ -1,0 +1,28 @@
+---
+/**
+ * Client logo strip. Only logos marked `verified: true` (permission to show)
+ * render; logos without an image show the client name as text.
+ */
+import { getContent } from '../../lib/content';
+import { urlFor } from '../../lib/sanity';
+interface Props { label?: string }
+const { label = 'Trusted by' } = Astro.props;
+const { clients } = await getContent();
+const src = (c: (typeof clients)[number]) =>
+  !c.logo ? null : c.logo.kind === 'local' ? c.logo.meta.src : urlFor(c.logo.source).height(96).auto('format').url();
+---
+{clients.length > 0 && (
+  <section class="container-page py-[clamp(48px,6vw,80px)]">
+    <p class="label m-0 mb-8 text-white/55" data-reveal="up">{label}</p>
+    <ul class="m-0 flex list-none flex-wrap items-center gap-x-12 gap-y-8 p-0" data-stagger="60">
+      {clients.map((c) => (
+        <li data-reveal="up">
+          <a href={c.url} target={c.url ? '_blank' : undefined} rel={c.url ? 'noopener noreferrer' : undefined} class="block opacity-70 transition-opacity hover:opacity-100">
+            {src(c) ? <img src={src(c)} alt={c.name} class="h-8 w-auto brightness-0 invert" loading="lazy" /> : <span class="text-lg font-medium text-white">{c.name}</span>}
+            {c.url && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

@@ -1,0 +1,150 @@
+{
+  "_readme": "Local content for the site. Replace every [bracketed] value with the client's verified content. Items with \"verified\": false never appear on the site. Image fields are file names in src/assets/images/ (or null for a placeholder). The Sanity migration (studio/scripts/migrate.ts) imports this same file.",
+
+  "site": {
+    "email": null,
+    "phone": null,
+    "location": "[City, Country]",
+    "businessType": "Organization",
+    "address": null,
+    "hours": [],
+    "areaServed": null,
+    "social": [],
+    "budgetRanges": []
+  },
+
+  "copy": {
+    "homeTitle": "[Site name] — [What the business does]",
+    "heroEyebrow": "[Short descriptor, e.g. Design & development studio]",
+    "heroLines": ["[Headline line one]", "[headline line two]"],
+    "heroIntro": "[Two sentences: who the business helps and how. This is the most important paragraph on the site.]",
+    "heroSecondary": { "label": "See our work", "href": "/work/" },
+    "statement": "[One strong sentence about the approach or promise of the business.]",
+    "aboutLines": ["[About headline line one]", "[line two]"],
+    "aboutIntro": "[What the business believes or does differently.]",
+    "aboutBody": [
+      "[Paragraph about the business: history and focus, only verified facts.]",
+      "[Paragraph about who it serves and how.]"
+    ],
+    "servicesLines": ["[Services headline]", "[line two]"],
+    "servicesIntro": "[One sentence on how services are scoped or delivered.]",
+    "workLines": ["Selected work"],
+    "workIntro": "[One sentence describing the kind of projects shown.]",
+    "contactLines": ["[Contact headline]", "[line two]"],
+    "contactIntro": "[What to include in a message, and what happens next. Only promise reply times the client will keep.]",
+    "ctaHeading": "[Closing call to action]",
+    "ctaBody": "[One sentence inviting the visitor to get in touch.]"
+  },
+
+  "projects": [
+    {
+      "slug": "sample-project",
+      "name": "[Project name]",
+      "category": "[Category · Category]",
+      "status": null,
+      "summary": "[One sentence describing the project.]",
+      "scope": ["[Scope item]", "[Scope item]"],
+      "url": null,
+      "image": null,
+      "imageAlt": "[Project main image]",
+      "placeholderLabel": "Main project image",
+      "caseStudy": {
+        "brief": null,
+        "approach": [],
+        "gallery": [
+          { "image": null, "alt": "[Screen description]", "label": "[Screen label]", "wide": true }
+        ],
+        "outcome": null
+      }
+    }
+  ],
+
+  "services": [
+    { "id": "service-one", "name": "[Service one]", "tier": "primary", "summary": "[One sentence on what this service covers.]", "items": ["[Deliverable]", "[Deliverable]"] },
+    { "id": "service-two", "name": "[Service two]", "tier": "primary", "summary": "[One sentence on what this service covers.]", "items": ["[Deliverable]", "[Deliverable]"] },
+    { "id": "service-three", "name": "[Service three]", "tier": "primary", "summary": "[One sentence on what this service covers.]", "items": ["[Deliverable]", "[Deliverable]"] },
+    { "id": "extra-one", "name": "[Smaller service]", "tier": "secondary", "summary": "", "items": [] }
+  ],
+
+  "processSteps": [
+    { "title": "[Step one]", "body": "[What happens in this step.]" },
+    { "title": "[Step two]", "body": "[What happens in this step.]" },
+    { "title": "[Step three]", "body": "[What happens in this step.]" }
+  ],
+  "practices": ["[How the business works, point one]", "[Point two]"],
+
+  "values": [
+    { "title": "[Value one]", "body": "[What it means in practice.]" },
+    { "title": "[Value two]", "body": "[What it means in practice.]" },
+    { "title": "[Value three]", "body": "[What it means in practice.]" }
+  ],
+  "audiences": [
+    { "title": "[Customer type]", "body": "[What they get from the business.]" },
+    { "title": "[Customer type]", "body": "[What they get from the business.]" }
+  ],
+
+  "features": [
+    { "title": "[Benefit]", "body": "[One or two sentences.]" },
+    { "title": "[Benefit]", "body": "[One or two sentences.]" },
+    { "title": "[Benefit]", "body": "[One or two sentences.]" }
+  ],
+
+  "faqs": [
+    { "question": "[A question customers often ask]", "answer": "[A clear, honest answer from the client.]" },
+    { "question": "[Another common question]", "answer": "[Answer.]" }
+  ],
+
+  "testimonials": [
+    { "quote": "[Client quote, word for word, approved in writing]", "name": "[Name]", "role": "[Role]", "company": "[Company]", "verified": false }
+  ],
+  "clients": [
+    { "name": "[Client name]", "logo": null, "url": null, "verified": false }
+  ],
+  "stats": [
+    { "value": "[00]", "label": "[What the number counts]", "source": "[Where the number comes from]", "verified": false }
+  ],
+
+  "packages": [
+    { "name": "[Package]", "price": "[Price or 'From …']", "priceNote": "[e.g. one-time, per month]", "summary": "[Who it is for.]", "features": ["[Included item]", "[Included item]"], "highlighted": false }
+  ],
+
+  "team": [
+    { "name": "[Full name]", "role": "[Role]", "bio": "[One or two sentences, verified.]", "photo": null, "photoAlt": "[Portrait of name]" }
+  ],
+
+  "pages": [
+    {
+      "slug": "privacy",
+      "title": "Privacy policy",
+      "description": "How [Site name] collects and uses personal information.",
+      "updated": null,
+      "sections": [
+        { "heading": "[Section heading]", "body": ["[Policy text supplied or approved by the client. Do not publish a policy that has not been reviewed.]"] }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms of use",
+      "description": "Terms for using the [Site name] website.",
+      "updated": null,
+      "sections": [
+        { "heading": "[Section heading]", "body": ["[Terms supplied or approved by the client.]"] }
+      ]
+    }
+  ],
+
+  "posts": [
+    {
+      "slug": "sample-post",
+      "title": "[Post title]",
+      "date": "2026-01-01",
+      "excerpt": "[One-sentence summary for the blog list.]",
+      "cover": null,
+      "coverAlt": "[Cover image description]",
+      "sections": [
+        { "heading": null, "body": ["[Opening paragraph.]"] },
+        { "heading": "[Subheading]", "body": ["[Paragraph.]", "[Paragraph.]"] }
+      ]
+    }
+  ]
+}

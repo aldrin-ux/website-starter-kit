@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { brand } from '../../brand.config';
+---
+<BaseLayout title={`Page not found — ${brand.name}`} description="This page doesn’t exist." noindex>
+  <section class="container-page flex min-h-[70vh] flex-col justify-center gap-8 py-24">
+    <p class="label m-0 text-accent-soft" data-reveal="up">404</p>
+    <h1 class="display-lg m-0" data-reveal="up" data-delay="80">This page doesn’t exist.</h1>
+    <div data-reveal="up" data-delay="160"><Button href="/" arrow>Back to home</Button></div>
+  </section>
+</BaseLayout>

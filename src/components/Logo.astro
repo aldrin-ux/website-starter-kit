@@ -1,0 +1,25 @@
+---
+/**
+ * Site logo. Uses the SVG paths from brand.config.ts (`logo.onDark` /
+ * `logo.onLight`); with none set, shows the brand name as a text wordmark.
+ */
+import { brand } from '../../brand.config';
+
+interface Props {
+  tone?: 'dark' | 'light';
+  height?: number;
+  class?: string;
+  decorative?: boolean;
+}
+const { tone = 'dark', height = brand.logo.height, class: className, decorative = false } = Astro.props;
+const src = tone === 'dark' ? brand.logo.onDark : brand.logo.onLight;
+---
+{src ? (
+  <img src={src} alt={decorative ? '' : brand.name} height={height} style={`height:${height}px;width:auto`} class={className} />
+) : (
+  <span
+    class:list={['font-heading font-semibold leading-none tracking-[-0.02em] whitespace-nowrap', className]}
+    style={`font-size:${Math.round(height * 0.85)}px`}
+    aria-hidden={decorative ? 'true' : undefined}
+  >{brand.name}</span>
+)}

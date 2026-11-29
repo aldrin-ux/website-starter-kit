@@ -1,0 +1,24 @@
+---
+/** Feature / benefit grid. Renders nothing when there are no features. */
+import SectionHeading from '../SectionHeading.astro';
+import { getContent } from '../../lib/content';
+interface Props { label?: string; heading?: string; tone?: 'dark' | 'light' }
+const { label = 'Why choose us', heading = 'What you get.', tone = 'light' } = Astro.props;
+const { features } = await getContent();
+const light = tone === 'light';
+---
+{features.length > 0 && (
+  <section class={light ? 'surface-light' : ''}>
+    <div class="container-page section-y">
+      <SectionHeading label={label} heading={heading} tone={tone} class="mb-16" />
+      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-10 gap-y-12 p-0" data-stagger="80">
+        {features.map((f) => (
+          <li class:list={['flex flex-col gap-3 border-t pt-6', light ? 'border-line-light' : 'border-white/[0.14]']} data-reveal="up">
+            <h3 class="m-0 text-[clamp(20px,1.8vw,24px)] font-medium tracking-[-0.015em]">{f.title}</h3>
+            <p class:list={['m-0 text-base leading-relaxed', light ? 'text-ink-muted' : 'text-white/70']}>{f.body}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

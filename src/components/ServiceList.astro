@@ -1,0 +1,33 @@
+---
+import HairlineRule from './HairlineRule.astro';
+import { getServices } from '../lib/content';
+
+/** Weighted capability list for light surfaces. `detailed` also lists each service's items. */
+interface Props { detailed?: boolean }
+const { detailed = false } = Astro.props;
+const letters = 'ABCDEFGHIJKL';
+const { primary: primaryServices, secondary: secondaryServices } = await getServices();
+---
+<HairlineRule tone="strong" />
+<ul class="m-0 list-none p-0" data-stagger="80">
+  {primaryServices.map((service, i) => (
+    <li class="flex flex-wrap items-baseline gap-x-10 gap-y-6 border-b border-line-light py-9 transition-colors duration-500 hover:bg-[#F5F5F5]" data-reveal="up">
+      <span class="flex-[0_0_64px] font-mono text-xs text-ink-subtle" aria-hidden="true">{letters[i]}</span>
+      <h3 class="title m-0 min-w-0 flex-[2_1_380px]">{service.name}</h3>
+      <div class="min-w-0 flex-[2_1_380px]">
+        <p class="m-0 text-base leading-relaxed text-ink-muted">{service.summary}</p>
+        {detailed && (
+          <ul class="mt-5 mb-0 list-none p-0 text-sm leading-[1.9] text-ink">
+            {service.items.map((item) => <li>{item}</li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+{secondaryServices.length > 0 && (
+<div class="flex flex-wrap gap-x-7 gap-y-2.5 pt-7 text-sm text-ink-muted" data-reveal="up">
+  <span class="label flex-[0_0_64px] leading-[21px] text-ink-subtle">Also</span>
+  {secondaryServices.map((s) => <span>{s}</span>)}
+</div>
+)}

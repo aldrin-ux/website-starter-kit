@@ -1,0 +1,7 @@
+# Netlify redirects. One rule per line:  /old-path  /new-path  301
+# For redesigns, list every old URL that has traffic, ads or printed links,
+# so it keeps working on the new site. Examples:
+#
+# /about-us        /about/            301
+# /services/web    /services/         301
+# /old-blog/*      /blog/:splat       301

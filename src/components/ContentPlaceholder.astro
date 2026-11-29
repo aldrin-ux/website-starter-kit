@@ -1,0 +1,21 @@
+---
+/**
+ * Clearly marked slot for content that hasn't been written yet.
+ * Renders ONLY in `npm run dev`. Production builds output nothing, so
+ * unwritten sections never reach visitors.
+ */
+interface Props { label: string; hint: string; lines?: number }
+const { label, hint, lines = 3 } = Astro.props;
+const show = import.meta.env.DEV;
+---
+{show && (
+  <div class="border border-dashed border-white/25 p-6 sm:p-8" data-reveal="up">
+    <p class="label m-0 text-accent-soft">[To add] {label}</p>
+    <p class="m-0 mt-3 max-w-[560px] text-sm leading-relaxed text-white/55">{hint}</p>
+    <div class="mt-6 flex flex-col gap-3" aria-hidden="true">
+      {Array.from({ length: lines }).map((_, i) => (
+        <span class="block h-2.5 rounded-[1px] bg-white/[0.07]" style={`width: ${i === lines - 1 ? 62 : 100 - i * 6}%`}></span>
+      ))}
+    </div>
+  </div>
+)}

@@ -1,0 +1,24 @@
+---
+/**
+ * The 4/8 editorial split: mono index label left, heading right.
+ * `rise` animates a single-line heading up from a mask; longer headings fade up.
+ */
+interface Props {
+  label: string;
+  heading: string;
+  as?: 'h1' | 'h2';
+  size?: 'display-lg' | 'headline';
+  tone?: 'dark' | 'light';
+  rise?: boolean;
+  class?: string;
+}
+const { label, heading, as: Tag = 'h2', size = 'display-lg', tone = 'dark', rise = true, class: className } = Astro.props;
+const labelColor = tone === 'dark' ? 'text-accent-soft' : 'text-accent-ink';
+---
+<div class:list={['flex flex-wrap gap-10', className]}>
+  <p class:list={['label m-0 flex-[1_1_260px]', labelColor]} data-reveal="up">{label}</p>
+  <Tag class:list={['m-0 min-w-0 flex-[3_1_620px]', size]} data-reveal={rise ? undefined : 'up'} data-delay={rise ? undefined : '80'}>
+    {rise ? <span data-reveal="rise"><span>{heading}</span></span> : heading}
+    <slot />
+  </Tag>
+</div>

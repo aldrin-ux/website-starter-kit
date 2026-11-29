@@ -1,0 +1,39 @@
+---
+/**
+ * Square-cornered (2px) button/link with the text-roll hover.
+ * variant: primary (accent fill) | secondary (outline on dark) | dark (ground fill on light)
+ */
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'primary' | 'secondary' | 'dark';
+  size?: 'sm' | 'md';
+  arrow?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { href, type = 'button', variant = 'primary', size = 'md', arrow = false, class: className, ...rest } = Astro.props;
+
+const variants = {
+  primary: 'bg-accent-ink text-white hover:bg-white hover:text-ground',
+  secondary: 'border border-white/30 text-white hover:border-white',
+  dark: 'bg-ground text-white hover:bg-accent-ink',
+};
+const sizes = { sm: 'px-[18px] text-sm', md: 'px-6 py-4 text-[15px]' };
+const classes = ['btn', variants[variant], sizes[size], className].filter(Boolean).join(' ');
+const Tag = href ? 'a' : 'button';
+// Rendered once, used twice: the visible label and its rolling copy.
+const label = await Astro.slots.render('default');
+---
+<Tag class={classes} href={href} type={href ? undefined : type} {...rest}>
+  <span class="btn-roll">
+    <span data-btn-label set:html={label} />
+    <span aria-hidden="true" set:html={label} />
+  </span>
+  {arrow && (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  )}
+</Tag>

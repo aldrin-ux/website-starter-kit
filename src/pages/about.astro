@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ValuesGrid from '../components/ValuesGrid.astro';
+import HairlineRule from '../components/HairlineRule.astro';
+import CtaStrip from '../components/CtaStrip.astro';
+import TeamGrid from '../components/blocks/TeamGrid.astro';
+import StatsRow from '../components/blocks/StatsRow.astro';
+import LogoStrip from '../components/blocks/LogoStrip.astro';
+import { brand } from '../../brand.config';
+import { copy, getContent } from '../lib/content';
+const { site, values, audiences } = await getContent();
+---
+<BaseLayout title={`About — ${brand.name}`} description={copy.aboutIntro}>
+  <PageHero label="About" meta={site.location || undefined} lines={copy.aboutLines} />
+
+  <section class="surface-deep">
+    <div class="container-page section-y">
+      <SectionHeading label="Who we are" heading="" size="headline" rise={false}>{copy.aboutIntro}</SectionHeading>
+      {copy.aboutBody.length > 0 && (
+        <div class="mt-12 flex flex-wrap gap-10">
+          <div class="flex-[1_1_260px]" aria-hidden="true"></div>
+          <div class="grid min-w-0 flex-[3_1_620px] grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-8 border-t border-white/[0.14] pt-8 text-base leading-relaxed text-white/70" data-stagger="80">
+            {copy.aboutBody.map((p) => <p class="m-0" data-reveal="up">{p}</p>)}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <StatsRow />
+
+  {values.length > 0 && (
+    <section class="surface-light">
+      <div class="container-page section-y">
+        <SectionHeading label="Values" heading="How we work." tone="light" class="mb-16" />
+        <ValuesGrid />
+      </div>
+    </section>
+  )}
+
+  <TeamGrid />
+
+  {audiences.length > 0 && (
+    <section class="container-page section-y">
+      <SectionHeading label="Who we work with" heading="Who we help." class="mb-16" />
+      <HairlineRule />
+      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-x-12 p-0" data-stagger="80">
+        {audiences.map((a) => (
+          <li class="flex flex-col gap-3 border-b border-white/[0.14] py-9" data-reveal="up">
+            <h3 class="m-0 text-[clamp(22px,2vw,28px)] font-medium tracking-[-0.015em]">{a.title}</h3>
+            <p class="m-0 text-base leading-relaxed text-white/70">{a.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <LogoStrip />
+  <CtaStrip />
+</BaseLayout>

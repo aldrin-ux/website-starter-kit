@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import { brand } from '../../brand.config';
+import Seo from '../components/Seo.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Intro from '../components/Intro.astro';
+import Analytics from '../components/Analytics.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const props = Astro.props;
+const c = brand.colors;
+// brand.config.ts → CSS variables. Every Tailwind colour/font utility reads these.
+const brandVars = `:root{
+--color-ground:${c.ground};--color-ground-deep:${c.groundDeep};--color-ground-raised:${c.groundRaised};
+--color-light:${c.light};--color-light-alt:${c.lightAlt};--color-ink:${c.ink};--color-ink-muted:${c.inkMuted};
+--color-ink-subtle:${c.inkSubtle};--color-line-light:${c.line};--color-accent:${c.accent};
+--color-accent-ink:${c.accentInk};--color-accent-soft:${c.accentSoft};--color-error:${c.error};
+--font-sans:${brand.fonts.sans};--font-heading:${brand.fonts.heading};--font-mono:${brand.fonts.mono};}`;
+---
+<!doctype html>
+<html lang={brand.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={c.ground} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {brand.fonts.googleFontsHref && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href={brand.fonts.googleFontsHref} />
+      </>
+    )}
+    <style is:inline set:html={brandVars}></style>
+    <Seo {...props} />
+    <!-- Runs before paint: enables reveals and decides whether the intro plays (once per session). -->
+    <script is:inline define:vars={{ loader: brand.loader }}>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!loader || reduce || sessionStorage.getItem('site-intro')) {
+            d.classList.add('no-intro');
+          } else {
+            sessionStorage.setItem('site-intro', '1');
+            d.setAttribute('data-intro', 'playing');
+          }
+        } catch (e) {
+          d.classList.add('no-intro');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    {brand.loader && <Intro />}
+    {brand.grain && <div class="grain" aria-hidden="true"></div>}
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <Analytics />
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
+  </body>
+</html>

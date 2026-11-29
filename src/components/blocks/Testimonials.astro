@@ -1,0 +1,30 @@
+---
+/**
+ * Client quotes. Only testimonials marked `verified: true` (approved by the
+ * client, word for word) ever render. Nothing renders when there are none.
+ */
+import SectionHeading from '../SectionHeading.astro';
+import { getContent } from '../../lib/content';
+interface Props { label?: string; heading?: string }
+const { label = 'Clients', heading = 'In their words.' } = Astro.props;
+const { testimonials } = await getContent();
+---
+{testimonials.length > 0 && (
+  <section class="surface-deep">
+    <div class="container-page section-y">
+      <SectionHeading label={label} heading={heading} class="mb-16" />
+      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-x-12 gap-y-14 p-0" data-stagger="80">
+        {testimonials.map((t) => (
+          <li data-reveal="up">
+            <figure class="m-0 flex h-full flex-col gap-6 border-t border-white/[0.14] pt-8">
+              <blockquote class="m-0 text-[clamp(20px,1.9vw,26px)] leading-snug tracking-[-0.01em]">“{t.quote}”</blockquote>
+              <figcaption class="mt-auto text-sm text-white/70">
+                <span class="font-medium text-white">{t.name}</span>{[t.role, t.company].filter(Boolean).length > 0 && <span>, {[t.role, t.company].filter(Boolean).join(', ')}</span>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

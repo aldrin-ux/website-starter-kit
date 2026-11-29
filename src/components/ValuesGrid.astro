@@ -1,0 +1,15 @@
+---
+import HairlineRule from './HairlineRule.astro';
+import { getContent } from '../lib/content';
+const { values: principles } = await getContent();
+---
+<HairlineRule tone="strong" />
+<ol class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-x-12 p-0" data-stagger="80">
+  {principles.map((p, i) => (
+    <li class="flex flex-col gap-3 border-b border-line-light py-9" data-reveal="up">
+      <span class="font-mono text-xs text-accent-ink" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <h3 class="m-0 text-[clamp(22px,2vw,28px)] font-medium tracking-[-0.015em]">{p.title}</h3>
+      <p class="m-0 text-base leading-relaxed text-ink-muted">{p.body}</p>
+    </li>
+  ))}
+</ol>

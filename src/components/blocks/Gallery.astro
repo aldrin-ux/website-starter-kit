@@ -1,0 +1,27 @@
+---
+/**
+ * Image gallery grid. Pass items with an image (or null), alt and label.
+ * In production, items without images are dropped and an odd half-width
+ * image at the end spans the full row.
+ */
+import ImageFrame from '../ImageFrame.astro';
+import type { GalleryItem } from '../../lib/content';
+interface Props { items: GalleryItem[]; ariaLabel: string; captions?: boolean }
+const { items, ariaLabel, captions = true } = Astro.props;
+const shown = items.filter((g) => import.meta.env.DEV || g.image);
+const halves = shown.filter((g) => !g.wide);
+const lastHalf = halves.length % 2 === 1 ? halves[halves.length - 1] : null;
+const gallery = shown.map((g) => (g === lastHalf ? { ...g, wide: true } : g));
+---
+{gallery.length > 0 && (
+  <section class="container-page section-y" aria-label={ariaLabel}>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {gallery.map((g) => (
+        <figure class:list={['m-0', g.wide && 'md:col-span-2']}>
+          <ImageFrame image={g.image} alt={g.alt} placeholderLabel={g.label} ratio={g.wide ? '16/9' : '16/10'} sizes={g.wide ? '100vw' : '(min-width: 768px) 50vw, 100vw'} />
+          {captions && <figcaption class="label mt-3 text-white/55">{g.label}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  </section>
+)}

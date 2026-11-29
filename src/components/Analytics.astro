@@ -1,0 +1,58 @@
+---
+/**
+ * Analytics, switched on by environment variables (Netlify → Site
+ * configuration → Environment variables):
+ *   PUBLIC_GA4_ID          G-XXXXXXX
+ *   PUBLIC_GTM_ID          GTM-XXXXXX
+ *   PUBLIC_META_PIXEL_ID   1234567890
+ * With none set, nothing renders. With any set, a small cookie notice asks
+ * first, and scripts load only after the visitor accepts. The choice is
+ * remembered in this browser.
+ */
+const ids = {
+  ga4: import.meta.env.PUBLIC_GA4_ID || '',
+  gtm: import.meta.env.PUBLIC_GTM_ID || '',
+  pixel: import.meta.env.PUBLIC_META_PIXEL_ID || '',
+};
+const enabled = Boolean(ids.ga4 || ids.gtm || ids.pixel);
+---
+{enabled && (
+  <div class="consent border border-white/15 bg-ground-raised p-5 text-sm text-white/80 shadow-2xl" role="region" aria-label="Cookie notice" data-consent hidden>
+    <p class="m-0">We use analytics cookies to understand how this site is used. You can accept or decline.</p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <button type="button" class="btn bg-white px-5 text-ground" data-consent-accept>Accept</button>
+      <button type="button" class="btn border border-white/30 px-5 text-white" data-consent-decline>Decline</button>
+    </div>
+  </div>
+  <script is:inline define:vars={{ ids }}>
+    (function () {
+      var KEY = 'site-consent';
+      var box = document.querySelector('[data-consent]');
+      function load() {
+        if (ids.gtm) {
+          (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+            var f = d.getElementsByTagName(s)[0], j = d.createElement(s); j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i; f.parentNode.insertBefore(j, f); })(window, document, 'script', 'dataLayer', ids.gtm);
+        }
+        if (ids.ga4) {
+          var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + ids.ga4; document.head.appendChild(g);
+          window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date()); window.gtag('config', ids.ga4);
+        }
+        if (ids.pixel) {
+          !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
+            if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
+            s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+          window.fbq('init', ids.pixel); window.fbq('track', 'PageView');
+        }
+      }
+      var choice = null;
+      try { choice = localStorage.getItem(KEY); } catch (e) {}
+      if (choice === 'yes') { load(); return; }
+      if (choice === 'no' || !box) return;
+      box.hidden = false;
+      function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} box.hidden = true; if (v === 'yes') load(); }
+      box.querySelector('[data-consent-accept]').addEventListener('click', function () { set('yes'); });
+      box.querySelector('[data-consent-decline]').addEventListener('click', function () { set('no'); });
+    })();
+  </script>
+)}

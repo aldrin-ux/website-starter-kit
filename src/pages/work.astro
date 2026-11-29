@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectPreview from '../components/ProjectPreview.astro';
+import CtaStrip from '../components/CtaStrip.astro';
+import { brand } from '../../brand.config';
+import { copy, getProjects } from '../lib/content';
+const projects = await getProjects();
+---
+<BaseLayout title={`Work — ${brand.name}`} description={copy.workIntro}>
+  <PageHero
+    label="Work"
+    meta={`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`}
+    lines={copy.workLines}
+    intro={copy.workIntro}
+  />
+  <section class="container-page pb-[var(--section-y)]" aria-label="Projects">
+    {projects.map((project, i) => (
+      <ProjectPreview project={project} index={i} reverse={i % 2 === 1} headingLevel="h2" last={i === projects.length - 1} />
+    ))}
+  </section>
+  <CtaStrip />
+</BaseLayout>

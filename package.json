@@ -1,0 +1,30 @@
+{
+  "name": "website-starter-kit",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && npm run build && node scripts/check-content.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "astro": "astro",
+    "studio": "npm --prefix studio run dev"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@sanity/client": "^7.0.0",
+    "@sanity/image-url": "^1.1.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.5.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.7.0"
+  }
+}

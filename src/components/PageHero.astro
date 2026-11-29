@@ -1,0 +1,18 @@
+---
+import HairlineRule from './HairlineRule.astro';
+/** Inner-page header: label strip, rising headline lines, optional intro. */
+interface Props { label: string; meta?: string; lines: string[]; intro?: string }
+const { label, meta, lines, intro } = Astro.props;
+---
+<section class="container-page pt-[clamp(64px,10vw,136px)] pb-[clamp(56px,7vw,96px)]">
+  <p class="label m-0 flex flex-wrap justify-between gap-4 pb-5 text-white/55" data-reveal="up">
+    <span>{label}</span>{meta && <span>{meta}</span>}
+  </p>
+  <HairlineRule delay={100} />
+  <h1 class="m-0 mt-[clamp(40px,5vw,72px)] max-w-[1100px] text-[clamp(40px,6.2vw,88px)] font-semibold leading-[1.03] tracking-[-0.035em]" data-stagger="80">
+    {lines.map((line, i) => (
+      <span data-reveal="rise"><span>{line}{i === lines.length - 1 && <span class="text-accent">.</span>}</span></span>
+    ))}
+  </h1>
+  {intro && <p class="m-0 mt-10 max-w-[560px] text-lg leading-relaxed text-white/70" data-reveal="up" data-delay="320">{intro}</p>}
+</section>

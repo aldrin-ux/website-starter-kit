@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import CtaStrip from '../components/CtaStrip.astro';
+import PricingTable from '../components/blocks/PricingTable.astro';
+import FaqList from '../components/blocks/FaqList.astro';
+import { brand } from '../../brand.config';
+import { copy, getContent } from '../lib/content';
+const { processSteps } = await getContent();
+---
+<BaseLayout title={`Services — ${brand.name}`} description={copy.servicesIntro}>
+  <PageHero label="Services" lines={copy.servicesLines} intro={copy.servicesIntro} />
+  <section class="surface-light">
+    <div class="container-page section-y">
+      <SectionHeading label="Services" heading="What we do." tone="light" class="mb-16" />
+      <ServiceList detailed />
+    </div>
+  </section>
+  <PricingTable />
+  {processSteps.length > 0 && (
+    <section class="container-page section-y">
+      <SectionHeading label="Process" heading="How a project runs." class="mb-16" />
+      <ProcessSteps />
+    </section>
+  )}
+  <FaqList />
+  <CtaStrip />
+</BaseLayout>

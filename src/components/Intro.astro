@@ -1,0 +1,14 @@
+---
+/**
+ * Logo intro (brand.config `loader: true`): the logo rises in on a full
+ * cover, then the cover wipes away. Plays once per session and never for
+ * visitors who prefer reduced motion (see the BaseLayout head script).
+ * Restyle the keyframes in global.css to give each brand its own intro.
+ */
+import Logo from './Logo.astro';
+---
+<div class="intro" aria-hidden="true">
+  <div class="intro-logo text-white">
+    <Logo decorative height={56} />
+  </div>
+</div>

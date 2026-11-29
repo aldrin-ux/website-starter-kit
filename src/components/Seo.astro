@@ -1,0 +1,91 @@
+---
+/**
+ * Title, description, canonical, Open Graph / Twitter tags and structured data.
+ * The site URL comes from SITE_URL (astro.config.mjs). Pages marked noindex
+ * get no canonical, so unfinished pages never claim an address.
+ *
+ * Structured data: Organization by default. Set Site settings → business type
+ * to a LocalBusiness type (e.g. "HomeAndConstructionBusiness") and fill the
+ * address, phone and hours to publish LocalBusiness data for local search.
+ */
+import { brand } from '../../brand.config';
+import { getSite } from '../lib/content';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const site = await getSite();
+const {
+  title,
+  description = brand.description,
+  image = '/og-default.png',
+  imageWidth = 1200,
+  imageHeight = 630,
+  imageAlt = brand.name,
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+const base = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(Astro.url.pathname, base).href;
+const ogImage = new URL(image, base).href;
+const home = new URL('/', base).href;
+
+const isLocal = site.businessType !== 'Organization' && Boolean(site.address || site.phone);
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': isLocal ? site.businessType : 'Organization',
+  name: brand.name,
+  url: home,
+  description: brand.description,
+  ...(brand.logo.onLight ? { logo: new URL(brand.logo.onLight, base).href } : {}),
+  ...(site.email ? { email: site.email } : {}),
+  ...(site.phone ? { telephone: site.phone } : {}),
+  ...(site.social.length ? { sameAs: site.social.map((s) => s.href) } : {}),
+  ...(site.areaServed ? { areaServed: site.areaServed } : {}),
+  ...(isLocal && site.address
+    ? {
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: site.address.street,
+          addressLocality: site.address.city,
+          addressRegion: site.address.region,
+          postalCode: site.address.postalCode,
+          addressCountry: site.address.country,
+        },
+      }
+    : {}),
+  // Hours in schema.org text form, e.g. "Mo-Fr 08:00-17:00".
+  ...(isLocal && site.hours.length ? { openingHours: site.hours } : {}),
+};
+const schemas = [organization, ...jsonLd];
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+{!noindex && <link rel="canonical" href={canonical} />}
+{noindex && <meta name="robots" content="noindex" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={brand.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content={String(imageWidth)} />
+<meta property="og:image:height" content={String(imageHeight)} />
+<meta property="og:image:alt" content={imageAlt} />
+<meta property="og:locale" content={brand.ogLocale} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={imageAlt} />
+
+{schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}

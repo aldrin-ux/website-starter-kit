@@ -1,0 +1,41 @@
+---
+/** Packages / pricing cards. Renders nothing when there are no packages. */
+import SectionHeading from '../SectionHeading.astro';
+import Button from '../Button.astro';
+import { brand } from '../../../brand.config';
+import { getContent } from '../../lib/content';
+interface Props { label?: string; heading?: string }
+const { label = 'Packages', heading = 'Ways to work with us.' } = Astro.props;
+const { packages } = await getContent();
+---
+{packages.length > 0 && (
+  <section class="surface-light">
+    <div class="container-page section-y">
+      <SectionHeading label={label} heading={heading} tone="light" class="mb-16" />
+      <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-6 p-0" data-stagger="80">
+        {packages.map((p) => (
+          <li class:list={['flex flex-col gap-6 border p-8', p.highlighted ? 'border-ink bg-ground text-white' : 'border-line-light']} data-reveal="up">
+            <div>
+              <h3 class="m-0 text-[clamp(22px,2vw,28px)] font-medium tracking-[-0.015em]">{p.name}</h3>
+              {p.summary && <p class:list={['m-0 mt-2 text-base leading-relaxed', p.highlighted ? 'text-white/70' : 'text-ink-muted']}>{p.summary}</p>}
+            </div>
+            {p.price && (
+              <p class="m-0">
+                <span class="text-[clamp(32px,3.4vw,44px)] font-semibold tracking-[-0.03em]">{p.price}</span>
+                {p.priceNote && <span class:list={['ml-2 text-sm', p.highlighted ? 'text-white/60' : 'text-ink-subtle']}>{p.priceNote}</span>}
+              </p>
+            )}
+            {p.features.length > 0 && (
+              <ul class:list={['m-0 flex list-none flex-col gap-2 border-t p-0 pt-6 text-sm leading-relaxed', p.highlighted ? 'border-white/15' : 'border-line-light']}>
+                {p.features.map((f) => <li class="flex gap-3"><span aria-hidden="true">—</span><span>{f}</span></li>)}
+              </ul>
+            )}
+            <div class="mt-auto pt-2">
+              <Button href={brand.cta.href} variant={p.highlighted ? 'primary' : 'dark'} arrow>{brand.cta.label}</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}

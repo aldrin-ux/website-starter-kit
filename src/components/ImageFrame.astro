@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import type { Img } from '../lib/content';
+import { sanitySrcset } from '../lib/images';
+
+/**
+ * Fixed-ratio image frame with the wipe reveal and hover zoom.
+ * Takes a local (astro:assets) or Sanity image. With no image it renders a
+ * labelled placeholder at the same ratio in dev, and a plain block in
+ * production (flagged by `npm run check:content`).
+ */
+interface Props {
+  image: Img | null;
+  alt: string;
+  ratio?: '16/10' | '16/9' | '4/5' | '1/1';
+  placeholderLabel?: string;
+  sizes?: string;
+  class?: string;
+  eager?: boolean;
+}
+const {
+  image,
+  alt,
+  ratio = '16/10',
+  placeholderLabel,
+  sizes = '(min-width: 1024px) 60vw, 100vw',
+  class: className,
+  eager = false,
+} = Astro.props;
+const [rw, rh] = ratio.split('/').map(Number);
+const sanity = image?.kind === 'sanity' ? sanitySrcset(image, rw / rh) : null;
+---
+<div
+  class:list={['frame-hover overflow-hidden', image ? 'bg-ground-raised' : 'flex items-center justify-center bg-ground-raised', !image && import.meta.env.DEV && 'border border-dashed border-white/25', className]}
+  style={`aspect-ratio: ${rw} / ${rh}`}
+  data-reveal="wipe"
+>
+  {image?.kind === 'local' && (
+    <Image
+      src={image.meta}
+      alt={alt}
+      widths={[640, 960, 1280, 1600]}
+      sizes={sizes}
+      class="img-zoom h-full w-full object-cover"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  )}
+  {sanity && (
+    <img
+      src={sanity.src}
+      srcset={sanity.srcset}
+      sizes={sizes}
+      width={sanity.width}
+      height={sanity.height}
+      alt={alt}
+      class="img-zoom h-full w-full object-cover"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  )}
+  {!image && import.meta.env.DEV && (
+    <p class="label m-0 px-6 text-center leading-8 text-white/55" role="img" aria-label={`Image placeholder: ${alt}`}>
+      Image placeholder · {rw}:{rh}<br />{placeholderLabel ?? alt}
+    </p>
+  )}
+  {!image && !import.meta.env.DEV && <span data-missing-image={alt} aria-hidden="true"></span>}
+</div>

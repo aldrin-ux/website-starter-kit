@@ -1,0 +1,34 @@
+---
+/**
+ * Blog list at /blog/. Optional module: only built when
+ * brand.config features.blog is true.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ImageFrame from '../../components/ImageFrame.astro';
+import { brand } from '../../../brand.config';
+import { getPosts } from '../../lib/content';
+
+export const getStaticPaths = (() => (brand.features.blog ? [{ params: { index: undefined } }] : [])) satisfies GetStaticPaths;
+
+const posts = await getPosts();
+const fmt = (d: string) => new Date(d).toLocaleDateString(brand.lang, { year: 'numeric', month: 'long', day: 'numeric' });
+---
+<BaseLayout title={`Blog — ${brand.name}`} description={`News and articles from ${brand.name}.`}>
+  <PageHero label="Blog" lines={['Articles']} />
+  <section class="container-page pb-[var(--section-y)]">
+    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-8 gap-y-14 p-0" data-stagger="80">
+      {posts.map((p) => (
+        <li data-reveal="up">
+          <a href={`/blog/${p.slug}/`} class="group flex flex-col gap-4">
+            {(p.cover || import.meta.env.DEV) && <ImageFrame image={p.cover} alt={p.coverAlt} sizes="(min-width: 1024px) 33vw, 100vw" />}
+            <time class="label text-white/55" datetime={p.date}>{fmt(p.date)}</time>
+            <h2 class="m-0 text-[clamp(22px,2vw,28px)] font-medium tracking-[-0.015em] transition-colors group-hover:text-accent-soft">{p.title}</h2>
+            <p class="m-0 text-base leading-relaxed text-white/70">{p.excerpt}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

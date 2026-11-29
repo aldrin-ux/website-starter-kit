@@ -1,0 +1,115 @@
+---
+/**
+ * Homepage. Section order: hero → statement → services → work → features →
+ * testimonials → process → FAQ → contact. Blocks with no content render
+ * nothing, so remove a section here only if the client will never need it.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import HairlineRule from '../components/HairlineRule.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ProjectPreview from '../components/ProjectPreview.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import ContactForm from '../components/ContactForm.astro';
+import LogoStrip from '../components/blocks/LogoStrip.astro';
+import FeatureGrid from '../components/blocks/FeatureGrid.astro';
+import Testimonials from '../components/blocks/Testimonials.astro';
+import FaqList from '../components/blocks/FaqList.astro';
+import { brand } from '../../brand.config';
+import { copy, getContent } from '../lib/content';
+const { site, projects, processSteps } = await getContent();
+const featured = projects.slice(0, 3);
+
+const websiteSchema = { '@context': 'https://schema.org', '@type': 'WebSite', name: brand.name, url: new URL('/', Astro.site).href };
+---
+<BaseLayout title={copy.homeTitle} jsonLd={[websiteSchema]}>
+  <!-- Hero -->
+  <section class="container-page pt-[clamp(64px,11vw,152px)] pb-14">
+    <p class="label m-0 flex flex-wrap justify-between gap-4 pb-5 text-white/55" data-reveal="up">
+      <span>{copy.heroEyebrow}</span>{site.location && <span>{site.location}</span>}
+    </p>
+    <HairlineRule delay={100} />
+    <h1 class="display-xl m-0 mt-[clamp(40px,6vw,80px)] max-w-[1200px]" data-stagger="80">
+      {copy.heroLines.map((line, i) => (
+        <span data-reveal="rise"><span>{line}{i === copy.heroLines.length - 1 && <span class="text-accent">.</span>}</span></span>
+      ))}
+    </h1>
+    <HairlineRule delay={300} class="mt-[clamp(48px,7vw,96px)]" />
+    <div class="flex flex-wrap items-end justify-between gap-8 pt-8" data-reveal="up" data-delay="380">
+      <p class="m-0 max-w-[460px] text-lg leading-relaxed text-white/70">{copy.heroIntro}</p>
+      <div class="flex flex-wrap gap-3">
+        <Button href={brand.cta.href} arrow>{brand.cta.label}</Button>
+        {projects.length > 0 && <Button href={copy.heroSecondary.href} variant="secondary">{copy.heroSecondary.label}</Button>}
+      </div>
+    </div>
+  </section>
+
+  <LogoStrip />
+
+  <!-- Statement -->
+  <section class="surface-deep">
+    <div class="container-page section-y">
+      <SectionHeading label="About" heading="" size="headline" rise={false}>{copy.statement}</SectionHeading>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="surface-light" id="services">
+    <div class="container-page section-y">
+      <SectionHeading label="Services" heading="What we do." tone="light" class="mb-16" />
+      <ServiceList />
+      <div class="pt-12" data-reveal="up">
+        <a class="link-underline text-sm font-medium text-ink" href="/services/">All services <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected work -->
+  {featured.length > 0 && (
+    <section class="container-page section-y" id="work">
+      <SectionHeading label="Work" heading="Selected work." class="mb-[72px]" />
+      {featured.map((project, i) => (
+        <ProjectPreview project={project} index={i} reverse={i % 2 === 1} last={i === featured.length - 1} />
+      ))}
+      {projects.length > featured.length && (
+        <div class="pt-12" data-reveal="up"><a class="link-underline text-sm font-medium" href="/work/">All work <span aria-hidden="true">→</span></a></div>
+      )}
+    </section>
+  )}
+
+  <FeatureGrid />
+  <Testimonials />
+
+  <!-- Process -->
+  {processSteps.length > 0 && (
+    <section class="container-page section-y">
+      <SectionHeading label="Process" heading="How it works." class="mb-16" />
+      <ProcessSteps />
+    </section>
+  )}
+
+  <FaqList limit={4} />
+
+  <!-- Contact -->
+  <section class="surface-light" id="contact">
+    <div class="container-page section-y flex flex-wrap gap-14">
+      <div class="flex min-w-0 flex-[2_1_360px] flex-col gap-6" data-stagger="80">
+        <p class="label m-0 text-accent-ink" data-reveal="up">Contact</p>
+        <h2 class="m-0 text-[clamp(36px,5vw,72px)] font-semibold leading-[1.02] tracking-[-0.035em]" data-reveal="up">{copy.ctaHeading}</h2>
+        <p class="m-0 text-lg leading-relaxed text-ink-muted" data-reveal="up">{copy.ctaBody}</p>
+        {site.email && (
+          <p class="m-0 mt-4 border-t border-line-light pt-6" data-reveal="up">
+            <a class="link-underline text-base" href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )}
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initContactForm } from '../scripts/contact-form';
+  initContactForm();
+</script>
