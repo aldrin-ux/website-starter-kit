@@ -6,14 +6,16 @@
 <!-- Paste the output of the Website Project Brief form here. -->
 
 ## Status
-| Phase | Status | Approved |
-|---|---|---|
-| 1. Brief | Not started | |
-| 2. Design (homepage canvas) | Not started | |
-| 3. Build | Not started | |
-| 4. CMS | Not started | |
-| 5. Audit | Not started | |
-| 6. Live | Not started | |
+| # | Phase | Status | Approved |
+|---|---|---|---|
+| 1 | Brief | Not started | |
+| 2 | Design (homepage canvas) | Not started | |
+| 3 | Build | Not started | |
+| 4 | CMS | Not started | |
+| 5 | Assets | Not started | |
+| 6 | Deploy (staging) | Not started | |
+| 7 | Audit | Not started | |
+| 8 | Go live | Not started | |
 
 ## Brand (from the approved canvas)
 - Colours:

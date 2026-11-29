@@ -8,7 +8,7 @@ This repo was created from the website starter kit. Read `PROJECT.md` first in e
 - Testimonials, logos and stats need `verified: true`, which is set only with the client's written approval.
 - No production deploy, DNS or domain change, or deletion without Aldrin's explicit approval.
 - Never handle passwords or sign in for the user. Keep secrets (build hook URLs, tokens) out of chat and out of the repo.
-- Each phase ends with Aldrin's approval: Brief → Design → Build → CMS → Audit → Live.
+- Each phase ends with Aldrin's approval: Brief → Design → Build → CMS → Assets → Deploy → Audit → Go live. Guide Aldrin through them with the website-build-framework skill.
 - After each phase, update `PROJECT.md` (decisions, status, open questions, what is still placeholder).
 
 ## How to work in this repo

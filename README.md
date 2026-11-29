@@ -8,7 +8,7 @@ Every new project starts here. The look comes from the homepage canvas approved 
 
 1. On GitHub: **Use this template → Create a new repository** (e.g. `client-name-site`).
 2. Fill in the brief with the Website Project Brief form and paste it into a new Claude chat.
-3. Claude follows `CLAUDE.md` and the website-build-framework skill: Brief → Design → Build → CMS → Audit → Live.
+3. Claude follows `CLAUDE.md` and the website-build-framework skill: Brief → Design → Build → CMS → Assets → Deploy → Audit → Go live.
 
 ## Run it
 
