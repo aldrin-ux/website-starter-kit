@@ -69,7 +69,7 @@ export const isCaseStudyReady = (p: Project) => Boolean(p.caseStudy?.brief && p.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const opt = <T>(v: T | null | undefined): T | undefined => (v === null || v === undefined || v === '' ? undefined : v);
-const list = <T>(v: T[] | null | undefined): T[] => (Array.isArray(v) ? v : []);
+const list = (v: Any): Any[] => (Array.isArray(v) ? v : []);
 /** Only items the client has verified are ever shown. */
 const verified = <T extends { verified?: boolean }>(items: T[]) => items.filter((x) => x.verified === true);
 

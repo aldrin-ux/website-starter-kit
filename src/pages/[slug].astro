@@ -11,8 +11,8 @@ import RichText from '../components/blocks/RichText.astro';
 import { brand } from '../../brand.config';
 import { getPages, type Page } from '../lib/content';
 
-const RESERVED = new Set(['about', 'services', 'work', 'contact', 'blog', '404']);
 export const getStaticPaths = (async () => {
+  const RESERVED = new Set(['about', 'services', 'work', 'contact', 'blog', '404']);
   const pages = await getPages();
   return pages.filter((p) => !RESERVED.has(p.slug)).map((page) => ({ params: { slug: page.slug }, props: { page } }));
 }) satisfies GetStaticPaths;
